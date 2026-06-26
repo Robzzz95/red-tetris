@@ -1,0 +1,13 @@
+{
+	"extends": "./tsconfig.json",
+
+	"compilerOptions": {
+		"rootDir": "./src/server",
+		"outDir": "./dist/server",
+		"module": "NodeNext",
+		"moduleResolution": "NodeNext",
+		"noEmit": false
+	},
+
+	"include": ["src/server/**/*.ts"]
+}
