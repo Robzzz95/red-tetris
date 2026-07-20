@@ -1,16 +1,22 @@
 import Fastify from "fastify";
+import cors from "@fastify/cors";
 import fastifyStatic from "@fastify/static";
 import path from "path";
 import { env } from "./config/env.js";
 
 const app = Fastify();
+await app.register(cors, {
+	origin: "http://localhost:5173",
+	optionsSuccessStatus: 200,
+	methods: ["GET", "POST", "DELETE", "UPDATE", "PUT", "PATCH"],
+	preflightContinue: false
+});
+
+import { landingRoutes } from "./routes/landing";
+await app.register(landingRoutes);
 
 app.get("/", async (req, res) => {
 	res.code(200).send({ hello: "world" });
-});
-
-app.get("/health", async (req, res) => {
-	return { status: "ok" };
 });
 
 app.register(fastifyStatic, {
@@ -21,7 +27,7 @@ async function start() {
 	try {
 		await app.listen({ host: env.HOST, port: env.PORT });
 
-		console.log("Server running on ${env.PORT}");
+		console.log(`Server running on ${env.PORT}`);
 	} catch (err) {
 		console.error(err);
 		process.exit(1);

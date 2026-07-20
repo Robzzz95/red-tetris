@@ -1,3 +1,7 @@
-export default function App() {
-	return <h1>Red Tetris</h1>;
+import Landing from "./pages/Landing";
+
+function App() {
+	return <Landing />;
 }
+
+export default App;
