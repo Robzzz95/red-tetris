@@ -1,10 +1,15 @@
 import { useEffect, useState } from "react";
 import { LandingData } from "../types/landing";
 import { getLanding } from "../api/landing";
+import { useNavigate } from "react-router-dom";
 
 function Landing() {
 	const [landing, setLanding] = useState<LandingData | null>(null);
+    const navigate =useNavigate();
 
+    function play() {
+        navigate("/lobby");
+    }
     
 	useEffect(() => {
         async function load() {
@@ -23,7 +28,8 @@ function Landing() {
     <main>
         <h1>{landing.title}</h1>
         <p>{landing.subtitle}</p>
-        <button>{landing.button}</button>
+        <button onClick={play}>Play</button>
+        
     </main>);
 }
 
