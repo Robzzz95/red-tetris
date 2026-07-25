@@ -1,7 +1,12 @@
 import { useEffect, useState } from "react";
-import { LandingData } from "../types/landing";
 import { getLanding } from "../api/landing";
 import { useNavigate } from "react-router-dom";
+
+interface LandingData {
+	title: string;
+	subtitle: string;
+	button: string;
+}
 
 function Landing() {
 	const [landing, setLanding] = useState<LandingData | null>(null);
@@ -29,7 +34,6 @@ function Landing() {
         <h1>{landing.title}</h1>
         <p>{landing.subtitle}</p>
         <button onClick={play}>Play</button>
-        
     </main>);
 }
 
