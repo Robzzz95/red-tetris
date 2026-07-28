@@ -10,31 +10,31 @@ interface LandingData {
 
 function Landing() {
 	const [landing, setLanding] = useState<LandingData | null>(null);
-    const navigate =useNavigate();
+	const navigate = useNavigate();
 
-    function play() {
-        navigate("/lobby");
-    }
-    
+	function play() {
+		navigate("/lobby");
+	}
+
 	useEffect(() => {
-        async function load() {
+		async function load() {
 			const data = await getLanding();
 			setLanding(data);
 		}
 		load();
 	}, []);
 
+	if (!landing) {
+		return <div>Loading...</div>;
+	}
 
-    if (!landing) {
-        return <div>Loading...</div>;
-    }
-    
-    return (
-    <main>
-        <h1>{landing.title}</h1>
-        <p>{landing.subtitle}</p>
-        <button onClick={play}>Play</button>
-    </main>);
+	return (
+		<div className="landing">
+			<h1>{landing.title}</h1>
+			<p>{landing.subtitle}</p>
+			<button onClick={play}>Play</button>
+		</div>
+	);
 }
 
 export default Landing;
