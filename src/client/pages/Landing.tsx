@@ -10,10 +10,18 @@ interface LandingData {
 
 function Landing() {
 	const [landing, setLanding] = useState<LandingData | null>(null);
+	const [room, setRoom] = useState("");
+	const [playerName, setPlayerName] = useState("");
 	const navigate = useNavigate();
 
-	function play() {
-		navigate("/lobby");
+	function play(e: React.FormEvent) {
+		e.preventDefault();
+		const trimmedRoom = room.trim();
+		const trimmedName = playerName.trim();
+		if (!trimmedRoom || !trimmedName) return;
+		navigate(
+			`/${encodeURIComponent(trimmedRoom)}/${encodeURIComponent(trimmedName)}`
+		);
 	}
 
 	useEffect(() => {
@@ -32,7 +40,21 @@ function Landing() {
 		<div className="landing">
 			<h1>{landing.title}</h1>
 			<p>{landing.subtitle}</p>
-			<button onClick={play}>Play</button>
+			<form onSubmit={play}>
+				<input
+					type="text"
+					placeholder="Room name"
+					value={room}
+					onChange={(e) => setRoom(e.target.value)}
+				/>
+				<input
+					type="text"
+					placeholder="Your name"
+					value={playerName}
+					onChange={(e) => setPlayerName(e.target.value)}
+				/>
+				<button type="submit">{landing.button}</button>
+			</form>
 		</div>
 	);
 }

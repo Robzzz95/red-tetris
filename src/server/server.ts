@@ -3,6 +3,8 @@ import cors from "@fastify/cors";
 import fastifyStatic from "@fastify/static";
 import path from "path";
 import { env } from "./config/env.js";
+import { Server } from "socket.io";
+import { registerGameSocket } from "./game/gameSocket";
 
 const app = Fastify();
 await app.register(cors, {
@@ -21,6 +23,17 @@ app.get("/", async (req, res) => {
 
 app.register(fastifyStatic, {
 	root: path.join(process.cwd(), "dist/client"),
+});
+
+const io = new Server(app.server, {
+	cors: {
+		origin: env.CLIENT_URL,
+		methods: ["GET", "POST"],
+	},
+});
+
+io.on("connection", (socket) => {
+	registerGameSocket(io, socket);
 });
 
 async function start() {

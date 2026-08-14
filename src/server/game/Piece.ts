@@ -1,4 +1,4 @@
-class Piece {
+export class Piece {
 	private _type: PieceType;
 	private _rotation: number;
 	private _x: number;
@@ -7,7 +7,7 @@ class Piece {
 	constructor(type: PieceType) {
 		this._type = type;
 		this._rotation = 0;
-		this._x = 3;
+		this._x = 4;
 		this._y = 0;
 	}
 
@@ -49,11 +49,15 @@ class Piece {
 		this._y++;
 	}
 
+	setPosition(x: number, y: number): void {
+		this._x = x;
+		this._y = y;
+	}
+
 	resetPosition(): void {
 		this._rotation = 0;
-		this._x = 3;
-		this._y = 0;
+		this.setPosition(4, 0);
 	}
 }
 
-type PieceType = "I" | "J" | "L" | "O" | "S" | "T" | "Z";
+export type PieceType = "I" | "J" | "L" | "O" | "S" | "T" | "Z";

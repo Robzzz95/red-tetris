@@ -1,4 +1,6 @@
-class Player {
+import { Piece } from "./Piece";
+
+export class Player {
 	private _id: string;
 	private _name: string;
 	private _socketId: string;
@@ -37,6 +39,9 @@ class Player {
 	// setters
 	setCurrentPiece(piece: Piece | null): void {
 		this._currentPiece = piece;
+	}
+	setBoard(board: number[][]): void {
+		this._board = board;
 	}
 
 	reset(): void {
