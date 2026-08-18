@@ -74,8 +74,13 @@ export class Game {
 	}
 
 	findWinner(): Player | undefined {
+		if (this._players.length <= 1) return undefined;
 		const alivePlayers = this._players.filter((p) => p.alive);
 		return alivePlayers.length === 1 ? alivePlayers[0] : undefined;
+	}
+
+	isAllEliminated(): boolean {
+		return this._players.length > 0 && this._players.every((p) => !p.alive);
 	}
 
 	start(): void {
@@ -97,15 +102,19 @@ export class Game {
 
 	// --- piece queue ---
 
-	private nextPieceType(): PieceType {
-		if (this._pieceQueue.length === 0) {
+	private ensureQueueLength(length: number): void {
+		while (this._pieceQueue.length < length) {
 			this._pieceQueue.push(...generateBag());
 		}
-		return this._pieceQueue.shift() as PieceType;
 	}
 
 	spawnPiece(player: Player): void {
-		const piece = new Piece(this.nextPieceType());
+		const index = player.pieceIndex;
+		this.ensureQueueLength(index + 1);
+		const type = this._pieceQueue[index];
+		player.incrementPieceIndex();
+
+		const piece = new Piece(type);
 
 		if (isGameOver(player.board, piece)) {
 			player.eliminate();
@@ -218,7 +227,8 @@ export class Game {
 			});
 
 		const winner = this.findWinner();
-		if (winner) {
+		const allEliminated = this.isAllEliminated();
+		if (winner || allEliminated) {
 			this.stop();
 		}
 	}

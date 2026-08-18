@@ -7,14 +7,23 @@ export class Player {
 	private _board: number[][];
 	private _alive: boolean;
 	private _currentPiece: Piece | null;
+	private _pieceIndex: number;
+	private _sessionToken;
 
-	constructor(id: string, name: string, socketId: string) {
+	constructor(
+		id: string,
+		name: string,
+		socketId: string,
+		sessionToken: string
+	) {
 		this._id = id;
 		this._name = name;
 		this._socketId = socketId;
 		this._board = createBoard();
 		this._alive = true;
 		this._currentPiece = null;
+		this._pieceIndex = 0;
+		this._sessionToken = sessionToken;
 	}
 
 	//getters
@@ -36,6 +45,12 @@ export class Player {
 	get currentPiece(): Piece | null {
 		return this._currentPiece;
 	}
+	get pieceIndex(): number {
+		return this._pieceIndex;
+	}
+	get sessionToken(): string {
+		return this._sessionToken;
+	}
 	// setters
 	setCurrentPiece(piece: Piece | null): void {
 		this._currentPiece = piece;
@@ -44,10 +59,15 @@ export class Player {
 		this._board = board;
 	}
 
+	incrementPieceIndex(): void {
+		this._pieceIndex++;
+	}
+
 	reset(): void {
 		this._board = createBoard();
 		this._alive = true;
 		this._currentPiece = null;
+		this._pieceIndex = 0;
 	}
 
 	eliminate(): void {

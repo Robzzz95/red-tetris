@@ -28,10 +28,12 @@ header {
 	border-bottom: 1px solid #ccc;
 }
 
-header h1 {
+.title {
 	color: red;
 	text-align: left;
 	margin: 0;
+	font-size: xx-large;
+	text-decoration: none;
 }
 
 header button {
@@ -56,6 +58,7 @@ footer {
 	display: flex;
 	justify-content: center;
 	align-items: center;
+	gap: 0.25rem;
 	padding: 10px;
 	min-height: 50px;
 	color: grey;

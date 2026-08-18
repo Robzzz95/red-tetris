@@ -4,6 +4,7 @@ import { useParams } from "react-router-dom";
 import { useGameState, useJoin } from "../game/GameContext";
 import Lobby from "./Lobby";
 import Game from "./Game";
+import { socket } from "../socket/socket";
 
 export default function Room() {
 	const { room, playerName } = useParams();
@@ -12,6 +13,7 @@ export default function Room() {
 
 	useEffect(() => {
 		if (room && playerName) join(room, playerName);
+		return () => {socket.emit("leave")};
 	}, [room, playerName]);
 
 	if (!state.joined) return <p>Connecting...</p>;

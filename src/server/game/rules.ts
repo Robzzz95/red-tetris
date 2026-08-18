@@ -124,8 +124,21 @@ export function clearLines(board: number[][]): {
 	cleared: number;
 } {
 	const width = board[0].length;
-	const remaining = board.filter((row) => row.some((cell) => cell === 0));
-	const cleared = board.length - remaining.length;
+	const remaining: number[][] = [];
+	let cleared = 0;
+
+	for (const row of board) {
+		const isFull = row.every((cell) => cell !== 0);
+		const isGarbageRow = row.includes(GARBAGE_ID);
+
+		// garbage rows never clear, even if the player fills the gap
+		if (isFull && !isGarbageRow) {
+			cleared++;
+		} else {
+			remaining.push(row);
+		}
+	}
+
 	const newRows = Array.from({ length: cleared }, () => Array(width).fill(0));
 	return { board: [...newRows, ...remaining], cleared };
 }
@@ -157,7 +170,7 @@ export function isGameOver(board: number[][], piece: Piece): boolean {
 	return !canPlace(board, piece);
 }
 
-const GARBAGE_ID = 8;
+export const GARBAGE_ID = 8;
 
 export function addPenaltyLines(board: number[][], count: number): number[][] {
 	if (count <= 0) return board;

@@ -6,7 +6,7 @@ import {
 	useReducer,
 	ReactNode,
 } from "react";
-import { socket } from "../socket/socket";
+import { socket, getSessionToken } from "../socket/socket";
 
 type PieceState = {
 	type: string;
@@ -123,6 +123,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
 		socket.on("gameOver", ({ winnerName }) =>
 			dispatch({ type: "GAME_OVER", winnerName })
 		);
+		socket.on("gameStarted", () => dispatch({ type: "STARTED" }));
 
 		return () => {
 			socket.off("joined");
@@ -130,12 +131,18 @@ export function GameProvider({ children }: { children: ReactNode }) {
 			socket.off("state");
 			socket.off("spectrums");
 			socket.off("gameOver");
+			socket.off("hostChanged");
+			socket.off("gameStarted");
 		};
 	}, []);
 
 	const join = (room: string, playerName: string) => {
 		if (!socket.connected) socket.connect();
-		socket.emit("join", { room, playerName });
+		socket.emit("join", {
+			room,
+			playerName,
+			sessionToken: getSessionToken(),
+		});
 	};
 
 	return (

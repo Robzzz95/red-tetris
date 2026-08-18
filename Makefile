@@ -54,6 +54,11 @@ format:
 format-check:
 	npm run format:check
 
+url:
+	@echo "The public IP address is: "
+	@curl ifconfig.me
+	@echo
+
 clean:
 	rm -rf dist
 	rm -rf coverage
