@@ -7,6 +7,7 @@ import {
 	addPenaltyLines,
 	generateBag,
 	isGameOver,
+	tryRotateClockwise,
 } from "./rules";
 
 export enum Move {
@@ -144,15 +145,7 @@ export class Game {
 				}
 				break;
 			case Move.Rotate: {
-				const previousRotation = piece.rotation;
-				piece.rotateClockwise();
-				if (!canPlace(player.board, piece)) {
-					// simple revert; no wall-kicks for now
-					piece.setPosition(piece.x, piece.y);
-					while (piece.rotation !== previousRotation) {
-						piece.rotateClockwise();
-					}
-				}
+				tryRotateClockwise(player.board, piece);
 				break;
 			}
 			case Move.HardDrop:
@@ -209,6 +202,10 @@ export class Game {
 			.filter((p) => p.id !== fromPlayerId && p.alive)
 			.forEach((p) => {
 				p.setBoard(addPenaltyLines(p.board, count));
+
+				if (p.currentPiece && !canPlace(p.board, p.currentPiece)) {
+					p.eliminate();
+				}
 			});
 	}
 

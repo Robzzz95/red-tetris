@@ -1,8 +1,12 @@
-import type { PieceType } from "./Piece";
-import { Piece } from "./Piece";
+import { Piece, type PieceType, type Rotation } from "./Piece";
 
 export const PIECES: Record<PieceType, number[][]> = {
-	I: [[1, 1, 1, 1]],
+	I: [
+		[0, 0, 0, 0],
+		[1, 1, 1, 1],
+		[0, 0, 0, 0],
+		[0, 0, 0, 0],
+	],
 
 	O: [
 		[1, 1],
@@ -10,30 +14,35 @@ export const PIECES: Record<PieceType, number[][]> = {
 	],
 
 	T: [
-		[1, 1, 1],
 		[0, 1, 0],
+		[1, 1, 1],
+		[0, 0, 0],
 	],
 
 	J: [
 		[1, 0, 0],
 		[1, 1, 1],
+		[0, 0, 0],
 	],
 
 	L: [
 		[0, 0, 1],
 		[1, 1, 1],
+		[0, 0, 0],
 	],
 
 	S: [
 		[0, 1, 1],
 		[1, 1, 0],
+		[0, 0, 0],
 	],
 
 	Z: [
 		[1, 1, 0],
 		[0, 1, 1],
+		[0, 0, 0],
 	],
-} as const;
+};
 
 const TYPE_TO_ID: Record<PieceType, number> = {
 	I: 1,
@@ -44,6 +53,107 @@ const TYPE_TO_ID: Record<PieceType, number> = {
 	S: 6,
 	Z: 7,
 };
+
+export const GARBAGE_ID = 8;
+type KickTransition = "0>1" | "1>2" | "2>3" | "3>0";
+
+const I_KICKS: Record<KickTransition, [number, number][]> = {
+	"0>1": [
+		[0, 0],
+		[-2, 0],
+		[1, 0],
+		[-2, -1],
+		[1, 2],
+	],
+	"1>2": [
+		[0, 0],
+		[-1, 0],
+		[2, 0],
+		[-1, 2],
+		[2, -1],
+	],
+	"2>3": [
+		[0, 0],
+		[2, 0],
+		[-1, 0],
+		[2, 1],
+		[-1, -2],
+	],
+	"3>0": [
+		[0, 0],
+		[1, 0],
+		[-2, 0],
+		[1, -2],
+		[-2, 1],
+	],
+};
+
+const JLSTZ_KICKS: Record<KickTransition, [number, number][]> = {
+	"0>1": [
+		[0, 0],
+		[-1, 0],
+		[-1, 1],
+		[0, -2],
+		[-1, -2],
+	],
+
+	"1>2": [
+		[0, 0],
+		[1, 0],
+		[1, -1],
+		[0, 2],
+		[1, 2],
+	],
+
+	"2>3": [
+		[0, 0],
+		[1, 0],
+		[1, 1],
+		[0, -2],
+		[1, -2],
+	],
+
+	"3>0": [
+		[0, 0],
+		[-1, 0],
+		[-1, -1],
+		[0, 2],
+		[-1, 2],
+	],
+};
+
+export function tryRotateClockwise(board: number[][], piece: Piece): boolean {
+	if (piece.type === "O") {
+		return true;
+	}
+
+	const oldRotation = piece.rotation;
+	const oldX = piece.x;
+	const oldY = piece.y;
+	const newRotation = ((oldRotation + 1) % 4) as Rotation;
+
+	piece.setRotation(newRotation);
+
+	if (canPlace(board, piece)) {
+		return true;
+	}
+
+	piece.setPosition(oldX, oldY);
+
+	const key = `${oldRotation}>${newRotation}` as KickTransition;
+	const kicks = piece.type === "I" ? I_KICKS[key] : JLSTZ_KICKS[key];
+
+	for (const [dx, dy] of kicks) {
+		piece.setPosition(oldX + dx, oldY - dy);
+		if (canPlace(board, piece)) {
+			return true;
+		}
+	}
+
+	piece.setRotation(oldRotation);
+	piece.setPosition(oldX, oldY);
+	return false;
+}
 
 export function rotateClockwise(shape: number[][]): number[][] {
 	const rows = shape.length;
@@ -87,6 +197,7 @@ export function canPlace(board: number[][], piece: Piece): boolean {
 			if (
 				boardX < 0 ||
 				boardX >= board[0].length ||
+				boardY < 0 ||
 				boardY >= board.length
 			) {
 				return false;
@@ -111,7 +222,12 @@ export function applyPieceToBoard(board: number[][], piece: Piece): number[][] {
 			if (shape[row][col] === 0) continue;
 			const boardY = piece.y + row;
 			const boardX = piece.x + col;
-			if (boardY >= 0 && boardY < newBoard.length) {
+			if (
+				boardY >= 0 &&
+				boardY < newBoard.length &&
+				boardX >= 0 &&
+				boardX < newBoard[0].length
+			) {
 				newBoard[boardY][boardX] = TYPE_TO_ID[piece.type];
 			}
 		}
@@ -129,10 +245,8 @@ export function clearLines(board: number[][]): {
 
 	for (const row of board) {
 		const isFull = row.every((cell) => cell !== 0);
-		const isGarbageRow = row.includes(GARBAGE_ID);
 
-		// garbage rows never clear, even if the player fills the gap
-		if (isFull && !isGarbageRow) {
+		if (isFull) {
 			cleared++;
 		} else {
 			remaining.push(row);
@@ -170,11 +284,9 @@ export function isGameOver(board: number[][], piece: Piece): boolean {
 	return !canPlace(board, piece);
 }
 
-export const GARBAGE_ID = 8;
-
 export function addPenaltyLines(board: number[][], count: number): number[][] {
 	if (count <= 0) return board;
-
+	count = Math.min(count, board.length);
 	const width = board[0].length;
 	const newRows = Array.from({ length: count }, () => {
 		const gapCol = Math.floor(Math.random() * width);

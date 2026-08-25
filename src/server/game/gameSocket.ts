@@ -78,24 +78,29 @@ function startTickLoop(io: Server, room: string): void {
 	tickIntervals.set(room, interval);
 }
 
-	function leaveRoom(io: Server, socket: Socket, room: string, playerId: string): void {
-	  const game = games.get(room);
-	  if (!game) return;
+function leaveRoom(
+	io: Server,
+	socket: Socket,
+	room: string,
+	playerId: string
+): void {
+	const game = games.get(room);
+	if (!game) return;
 
-	  game.removePlayer(playerId);
+	game.removePlayer(playerId);
 
-	  if (game.isEmpty()) {
-	    games.delete(room);
-	    const interval = tickIntervals.get(room);
-	    if (interval) clearInterval(interval);
-	    tickIntervals.delete(room);
-	  } else {
-	    io.to(room).emit("hostChanged", { hostId: game.hostId });
-	    broadcastState(io, room, game);
-	  }
-
-	  socket.leave(room);
+	if (game.isEmpty()) {
+		games.delete(room);
+		const interval = tickIntervals.get(room);
+		if (interval) clearInterval(interval);
+		tickIntervals.delete(room);
+	} else {
+		io.to(room).emit("hostChanged", { hostId: game.hostId });
+		broadcastState(io, room, game);
 	}
+
+	socket.leave(room);
+}
 
 export function registerGameSocket(io: Server, socket: Socket): void {
 	let currentRoom: string | null = null;
@@ -200,18 +205,18 @@ export function registerGameSocket(io: Server, socket: Socket): void {
 		broadcastState(io, currentRoom, game);
 	});
 
- 	socket.on("leave", () => {
- 	  if (!currentRoom || !currentPlayerId) return;
-	 	  const key = timerKey(currentRoom, currentPlayerId);
- 	  const pendingRemoval = disconnectTimers.get(key);
- 	  if (pendingRemoval) {
- 	    clearTimeout(pendingRemoval);
- 	    disconnectTimers.delete(key);
- 	  }
-	 	  leaveRoom(io, socket, currentRoom, currentPlayerId);
- 	  currentRoom = null;
- 	  currentPlayerId = null;
- 	});
+	socket.on("leave", () => {
+		if (!currentRoom || !currentPlayerId) return;
+		const key = timerKey(currentRoom, currentPlayerId);
+		const pendingRemoval = disconnectTimers.get(key);
+		if (pendingRemoval) {
+			clearTimeout(pendingRemoval);
+			disconnectTimers.delete(key);
+		}
+		leaveRoom(io, socket, currentRoom, currentPlayerId);
+		currentRoom = null;
+		currentPlayerId = null;
+	});
 
 	socket.on("disconnect", () => {
 		if (!currentRoom || !currentPlayerId) return;

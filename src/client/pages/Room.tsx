@@ -13,7 +13,9 @@ export default function Room() {
 
 	useEffect(() => {
 		if (room && playerName) join(room, playerName);
-		return () => {socket.emit("leave")};
+		return () => {
+			socket.emit("leave");
+		};
 	}, [room, playerName]);
 
 	if (!state.joined) return <p>Connecting...</p>;

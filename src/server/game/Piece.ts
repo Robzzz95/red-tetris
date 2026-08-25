@@ -1,6 +1,6 @@
 export class Piece {
 	private _type: PieceType;
-	private _rotation: number;
+	private _rotation: Rotation;
 	private _x: number;
 	private _y: number;
 
@@ -17,7 +17,7 @@ export class Piece {
 		return this._type;
 	}
 
-	get rotation(): number {
+	get rotation(): Rotation {
 		return this._rotation;
 	}
 
@@ -29,35 +29,15 @@ export class Piece {
 		return this._y;
 	}
 
-	rotateClockwise(): void {
-		this._rotation = (this._rotation + 1) % 4;
-	}
-
-	rotateCounterClockwise(): void {
-		this._rotation = (this._rotation + 3) % 4;
-	}
-
-	moveLeft(): void {
-		this._x--;
-	}
-
-	moveRight(): void {
-		this._x++;
-	}
-
-	moveDown(): void {
-		this._y++;
+	setRotation(rotation: Rotation): void {
+		this._rotation = rotation;
 	}
 
 	setPosition(x: number, y: number): void {
 		this._x = x;
 		this._y = y;
 	}
-
-	resetPosition(): void {
-		this._rotation = 0;
-		this.setPosition(4, 0);
-	}
 }
 
 export type PieceType = "I" | "J" | "L" | "O" | "S" | "T" | "Z";
+export type Rotation = 0 | 1 | 2 | 3;
