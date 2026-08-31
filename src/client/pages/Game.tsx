@@ -3,6 +3,8 @@ import { useEffect } from "react";
 import { useGameState } from "../game/GameContext";
 import { socket } from "../socket/socket";
 
+const GARBAGE_ID = 8;
+
 const KEY_TO_MOVE: Record<string, number> = {
 	ArrowLeft: 0,
 	ArrowRight: 1,
@@ -10,6 +12,86 @@ const KEY_TO_MOVE: Record<string, number> = {
 	ArrowUp: 3,
 	" ": 4, // spacebar = HardDrop
 };
+
+const PREVIEW_SHAPES: Record<string, [number, number][]> = {
+	I: [
+		[0, 1],
+		[1, 1],
+		[2, 1],
+		[3, 1],
+	],
+	O: [
+		[0, 0],
+		[1, 0],
+		[0, 1],
+		[1, 1],
+	],
+	T: [
+		[1, 0],
+		[0, 1],
+		[1, 1],
+		[2, 1],
+	],
+	J: [
+		[0, 0],
+		[0, 1],
+		[1, 1],
+		[2, 1],
+	],
+	L: [
+		[2, 0],
+		[0, 1],
+		[1, 1],
+		[2, 1],
+	],
+	S: [
+		[1, 0],
+		[2, 0],
+		[0, 1],
+		[1, 1],
+	],
+	Z: [
+		[0, 0],
+		[1, 0],
+		[1, 1],
+		[2, 1],
+	],
+};
+
+function NextPiecePreview({ type }: { type: string | null }) {
+	if (!type) return null;
+	const cells = PREVIEW_SHAPES[type];
+
+	return (
+		<div>
+			<h4>Next</h4>
+			<div
+				style={{
+					display: "grid",
+					gridTemplateColumns: "repeat(4, 20px)",
+					gridTemplateRows: "repeat(2, 20px)",
+					gap: "1px",
+				}}
+			>
+				{Array.from({ length: 8 }, (_, i) => {
+					const x = i % 4;
+					const y = Math.floor(i / 4);
+					const filled = cells.some(
+						([cx, cy]) => cx === x && cy === y
+					);
+					return (
+						<div
+							key={i}
+							style={{
+								background: filled ? "#2196f3" : "transparent",
+							}}
+						/>
+					);
+				})}
+			</div>
+		</div>
+	);
+}
 
 export default function Game() {
 	const state = useGameState();
@@ -31,8 +113,13 @@ export default function Game() {
 	const isFallingCell = (row: number, col: number): boolean =>
 		state.pieceCells.some((cell) => cell.x === col && cell.y === row);
 
+	const isGhostCell = (row: number, col: number): boolean =>
+		state.ghostCells.some((cell) => cell.x === col && cell.y === row);
+
 	return (
 		<div>
+			<NextPiecePreview type={state.nextPieceType} />
+
 			<div
 				style={{
 					display: "grid",
@@ -45,17 +132,21 @@ export default function Game() {
 				{state.board.map((row, r) =>
 					row.map((cellValue, c) => {
 						const falling = isFallingCell(r, c);
+						const ghost = isGhostCell(r, c);
+
 						return (
 							<div
 								key={`${r}-${c}`}
 								style={{
 									background: falling
 										? "#4caf50"
-										: cellValue === 0
-											? "#222"
-											: cellValue === 8
-												? "#666" // garbage
-												: "#2196f3", // locked piece
+										: ghost
+											? "rgba(76, 175, 80, 0.25)"
+											: cellValue === 0
+												? "#222"
+												: cellValue === GARBAGE_ID
+													? "#666"
+													: "#2196f3",
 								}}
 							/>
 						);

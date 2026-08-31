@@ -8,13 +8,6 @@ import {
 } from "react";
 import { socket, getSessionToken } from "../socket/socket";
 
-type PieceState = {
-	type: string;
-	rotation: number;
-	x: number;
-	y: number;
-} | null;
-
 type SpectrumEntry = {
 	playerId: string;
 	name: string;
@@ -31,6 +24,8 @@ type GameState = {
 	started: boolean;
 	board: number[][] | null;
 	pieceCells: Cell[];
+	ghostCells: Cell[];
+	nextPieceType: string | null;
 	alive: boolean;
 	spectrums: SpectrumEntry[];
 	hostId: string | null;
@@ -41,7 +36,14 @@ type GameState = {
 type Action =
 	| { type: "JOINED"; playerId: string }
 	| { type: "JOIN_ERROR"; message: string }
-	| { type: "STATE"; board: number[][]; pieceCells: Cell[]; alive: boolean }
+	| {
+			type: "STATE";
+			board: number[][];
+			pieceCells: Cell[];
+			ghostCells: Cell[];
+			nextPieceType: string | null;
+			alive: boolean;
+	  }
 	| { type: "SPECTRUMS"; spectrums: SpectrumEntry[]; hostId: string }
 	| { type: "HOST_CHANGED"; hostId: string }
 	| { type: "GAME_OVER"; winnerName: string }
@@ -54,6 +56,8 @@ const initialState: GameState = {
 	started: false,
 	board: null,
 	pieceCells: [],
+	ghostCells: [],
+	nextPieceType: null,
 	alive: true,
 	spectrums: [],
 	hostId: null,
@@ -77,6 +81,8 @@ function reducer(state: GameState, action: Action): GameState {
 				...state,
 				board: action.board,
 				pieceCells: action.pieceCells,
+				ghostCells: action.ghostCells,
+				nextPieceType: action.nextPieceType,
 				alive: action.alive,
 			};
 		case "SPECTRUMS":
@@ -111,8 +117,17 @@ export function GameProvider({ children }: { children: ReactNode }) {
 		socket.on("joinError", ({ message }) =>
 			dispatch({ type: "JOIN_ERROR", message })
 		);
-		socket.on("state", ({ board, pieceCells, alive }) =>
-			dispatch({ type: "STATE", board, pieceCells, alive })
+		socket.on(
+			"state",
+			({ board, pieceCells, ghostCells, nextPieceType, alive }) =>
+				dispatch({
+					type: "STATE",
+					board,
+					pieceCells,
+					ghostCells,
+					nextPieceType,
+					alive,
+				})
 		);
 		socket.on("spectrums", ({ hostId, players }) =>
 			dispatch({ type: "SPECTRUMS", spectrums: players, hostId })

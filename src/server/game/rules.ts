@@ -245,8 +245,9 @@ export function clearLines(board: number[][]): {
 
 	for (const row of board) {
 		const isFull = row.every((cell) => cell !== 0);
+		const isGarbageRow = row.includes(GARBAGE_ID);
 
-		if (isFull) {
+		if (isFull && !isGarbageRow) {
 			cleared++;
 		} else {
 			remaining.push(row);
@@ -312,4 +313,17 @@ export function getPieceCells(piece: Piece): { x: number; y: number }[] {
 	}
 
 	return cells;
+}
+
+export function getGhostPiece(board: number[][], piece: Piece): Piece {
+	const ghost = new Piece(piece.type);
+	ghost.setRotation(piece.rotation);
+	ghost.setPosition(piece.x, piece.y);
+
+	while (canPlace(board, ghost)) {
+		ghost.setPosition(ghost.x, ghost.y + 1);
+	}
+	ghost.setPosition(ghost.x, ghost.y - 1);
+
+	return ghost;
 }

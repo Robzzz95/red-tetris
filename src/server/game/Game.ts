@@ -109,6 +109,12 @@ export class Game {
 		}
 	}
 
+	getNextPieceType(player: Player): PieceType | null {
+		const nextIndex = player.pieceIndex;
+		this.ensureQueueLength(nextIndex + 1);
+		return this._pieceQueue[nextIndex] ?? null;
+	}
+
 	spawnPiece(player: Player): void {
 		const index = player.pieceIndex;
 		this.ensureQueueLength(index + 1);

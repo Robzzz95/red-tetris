@@ -1,7 +1,9 @@
+// ./src/server/game/registerGameSocket.ts
+
 import { Server, Socket } from "socket.io";
 import { Game, Move } from "./Game";
 import { Player } from "./Player";
-import { getSpectrum, getPieceCells } from "./rules";
+import { getSpectrum, getPieceCells, getGhostPiece } from "./rules";
 
 const games = new Map<string, Game>();
 const tickIntervals = new Map<string, NodeJS.Timeout>();
@@ -25,11 +27,17 @@ function timerKey(room: string, playerId: string): string {
 
 function broadcastState(io: Server, room: string, game: Game): void {
 	game.players.forEach((player) => {
+		const ghostCells = player.currentPiece
+			? getPieceCells(getGhostPiece(player.board, player.currentPiece))
+			: [];
+
 		io.to(player.socketId).emit("state", {
 			board: player.board,
 			pieceCells: player.currentPiece
 				? getPieceCells(player.currentPiece)
 				: [],
+			ghostCells,
+			nextPieceType: game.getNextPieceType(player),
 			alive: player.alive,
 		});
 	});
