@@ -10,7 +10,7 @@ const KEY_TO_MOVE: Record<string, number> = {
 	ArrowRight: 1,
 	ArrowDown: 2,
 	ArrowUp: 3,
-	" ": 4, // spacebar = HardDrop
+	" ": 4,
 };
 
 const PREVIEW_SHAPES: Record<string, [number, number][]> = {
@@ -59,9 +59,6 @@ const PREVIEW_SHAPES: Record<string, [number, number][]> = {
 };
 
 function NextPiecePreview({ type }: { type: string | null }) {
-	if (!type) return null;
-	const cells = PREVIEW_SHAPES[type];
-
 	return (
 		<div>
 			<h4>Next</h4>
@@ -71,20 +68,22 @@ function NextPiecePreview({ type }: { type: string | null }) {
 					gridTemplateColumns: "repeat(4, 20px)",
 					gridTemplateRows: "repeat(2, 20px)",
 					gap: "1px",
+					background: "#111",
+					padding: "4px",
 				}}
 			>
 				{Array.from({ length: 8 }, (_, i) => {
 					const x = i % 4;
 					const y = Math.floor(i / 4);
-					const filled = cells.some(
-						([cx, cy]) => cx === x && cy === y
-					);
+					const filled = type
+						? PREVIEW_SHAPES[type].some(
+								([cx, cy]) => cx === x && cy === y
+							)
+						: false;
 					return (
 						<div
 							key={i}
-							style={{
-								background: filled ? "#2196f3" : "transparent",
-							}}
+							style={{ background: filled ? "#2196f3" : "#222" }}
 						/>
 					);
 				})}
@@ -108,7 +107,8 @@ export default function Game() {
 		return () => window.removeEventListener("keydown", handler);
 	}, []);
 
-	if (!state.board) return <p>Loading board...</p>;
+	if (!state.board) 
+		return <p>Loading board...</p>;
 
 	const isFallingCell = (row: number, col: number): boolean =>
 		state.pieceCells.some((cell) => cell.x === col && cell.y === row);
@@ -118,40 +118,47 @@ export default function Game() {
 
 	return (
 		<div>
-			<NextPiecePreview type={state.nextPieceType} />
-
 			<div
 				style={{
-					display: "grid",
-					gridTemplateColumns: `repeat(${state.board[0].length}, 24px)`,
-					gridTemplateRows: `repeat(${state.board.length}, 24px)`,
-					gap: "1px",
-					background: "#111",
+					display: "flex",
+					gap: "16px",
+					alignItems: "flex-start",
 				}}
 			>
-				{state.board.map((row, r) =>
-					row.map((cellValue, c) => {
-						const falling = isFallingCell(r, c);
-						const ghost = isGhostCell(r, c);
+				<div
+					style={{
+						display: "grid",
+						gridTemplateColumns: `repeat(${state.board[0].length}, 24px)`,
+						gridTemplateRows: `repeat(${state.board.length}, 24px)`,
+						gap: "1px",
+						background: "#111",
+					}}
+				>
+					{state.board.map((row, r) =>
+						row.map((cellValue, c) => {
+							const falling = isFallingCell(r, c);
+							const ghost = isGhostCell(r, c);
+							return (
+								<div
+									key={`${r}-${c}`}
+									style={{
+										background: falling
+											? "#4caf50"
+											: ghost
+												? "rgba(76, 175, 80, 0.25)"
+												: cellValue === 0
+													? "#222"
+													: cellValue === GARBAGE_ID
+														? "#666"
+														: "#2196f3",
+									}}
+								/>
+							);
+						})
+					)}
+				</div>
 
-						return (
-							<div
-								key={`${r}-${c}`}
-								style={{
-									background: falling
-										? "#4caf50"
-										: ghost
-											? "rgba(76, 175, 80, 0.25)"
-											: cellValue === 0
-												? "#222"
-												: cellValue === GARBAGE_ID
-													? "#666"
-													: "#2196f3",
-								}}
-							/>
-						);
-					})
-				)}
+				<NextPiecePreview type={state.nextPieceType} />
 			</div>
 
 			<h3>Opponents</h3>

@@ -25,10 +25,6 @@ await app.register(fastifyIO, {
 import { landingRoutes } from "./routes/landing";
 await app.register(landingRoutes);
 
-app.get("/", async (req, res) => {
-	res.code(200).send({ hello: "world" });
-});
-
 app.register(fastifyStatic, {
 	root: path.join(process.cwd(), "dist/client"),
 });
